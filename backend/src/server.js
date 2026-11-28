@@ -1,5 +1,33 @@
 const express = require('express');
 const app = express();
+const conexao = require('./config/database');
+
+app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.json({
+    mensagem: 'Aplicação está rodando corretamente!',
+    status: 'OK'
+  })
+});
+
+app.post('/tarefas', (req, res) => {
+    const dados = req.body
+
+    res.status(201).json({
+        mensagem: 'Tarefa recebida com sucesso!',
+        tarefa: dados
+    })
+})
+
+conexao.getConnection()
+    .then((connection) => {
+        console.log('Conexão com o banco de dados estabelecida com sucesso!');
+        connection.release();
+    })
+    .catch((erro) => {
+        console.error('Erro ao conectar ao banco de dados:', erro);
+    });
 
 app.listen(3000, () => {
   console.log('Servidor rodando na porta 3000');
