@@ -11,6 +11,17 @@ app.get('/', (req, res) => {
   })
 });
 
+app.get('/categorias', async (req, res) => {
+    try {
+        const [categorias] = await conexao.query('SELECT * FROM categorias');
+        res.json(categorias);
+        
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensagem: 'Erro ao buscar categorias' });
+    }
+});
+
 app.post('/tarefas', (req, res) => {
     const dados = req.body
 
