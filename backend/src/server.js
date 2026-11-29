@@ -22,6 +22,22 @@ app.get('/categorias', async (req, res) => {
     }
 });
 
+app.get('/categorias/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const [categorias] = await conexao.query('SELECT * FROM categorias WHERE id = ?', [id]);
+
+        if (categorias.length === 0) {
+            return res.status(404).json({ mensagem: 'Categoria não encontrada' });
+        }
+
+        res.json(categorias[0]);
+    } catch (error) {
+        console.error('Erro ao buscar categoria:', error);
+        res.status(500).json({ mensagem: 'Erro ao buscar categoria' });
+    }
+});
+
 app.post('/categorias', async (req, res) => {
     try {
         const {nome, descricao} = req.body;
@@ -181,11 +197,6 @@ app.delete('/tarefas/:id', async (req, res) => {
             mensagem: 'Erro ao deletar tarefa' });
     }  
 });
-
-
-
-
-
 
 
 conexao.getConnection()
