@@ -15,10 +15,28 @@ app.get('/categorias', async (req, res) => {
     try {
         const [categorias] = await conexao.query('SELECT * FROM categorias');
         res.json(categorias);
-        
+
     } catch (error) {
         console.error(error);
         res.status(500).json({ mensagem: 'Erro ao buscar categorias' });
+    }
+});
+
+app.post('/categorias', async (req, res) => {
+    try {
+        const {nome, descricao} = req.body;
+        const [resultado] = await conexao.query('INSERT INTO categorias (nome, descricao) VALUES (?, ?)', [nome, descricao]);
+
+        res.status(201).json({ 
+            mensagem: 'Categoria criada com sucesso!', 
+            id: resultado.insertId,
+            nome: nome,
+            descricao: descricao
+        });
+    
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensagem: 'Erro ao criar categoria' });
     }
 });
 
