@@ -67,6 +67,51 @@ app.put('/categorias/:id', async (req, res) => {
     }
 });
 
+// DELETE /categorias/:id
+app.delete('/categorias/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        const [existente] = await conexao.query(
+            'SELECT id FROM categorias WHERE id = ?',
+            [id]
+        );
+
+        if (existente.length === 0) {
+            return res.status(404).json({
+                mensagem: 'Categoria não encontrada'
+            });
+        }
+
+        const [tarefas] = await conexao.query(
+            'SELECT id FROM tarefas WHERE categoria_id = ? LIMIT 1',
+            [id]
+        );
+
+        if (tarefas.length > 0) {
+            return res.status(409).json({
+                mensagem: 'Não é possível excluir uma categoria vinculada a tarefas'
+            });
+        }
+
+        await conexao.query(
+            'DELETE FROM categorias WHERE id = ?',
+            [id]
+        );
+
+        res.json({
+            mensagem: 'Categoria excluída com sucesso!'
+        });
+
+    } catch (error) {
+        console.error('Erro ao excluir categoria:', error);
+
+        res.status(500).json({
+            mensagem: 'Erro ao excluir categoria'
+        });
+    }
+});
+
 app.post('/categorias', async (req, res) => {
     try {
         const {nome, descricao} = req.body;
