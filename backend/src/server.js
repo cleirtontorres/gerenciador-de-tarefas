@@ -161,6 +161,33 @@ app.put('/tarefas/:id', async (req, res) => {
     }
 });
 
+app.delete('/tarefas/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        const [resultado] = await conexao.query(
+            'DELETE FROM tarefas WHERE id = ?', [id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensagem: 'Tarefa não encontrada' });
+        }
+
+        res.json({ mensagem: 'Tarefa deletada com sucesso!' });
+
+    } catch (error) {
+        console.error('Erro ao deletar tarefa:', error);
+        res.status(500).json({ 
+            mensagem: 'Erro ao deletar tarefa' });
+    }  
+});
+
+
+
+
+
+
+
 conexao.getConnection()
     .then((connection) => {
         console.log('Conexão com o banco de dados estabelecida com sucesso!');
