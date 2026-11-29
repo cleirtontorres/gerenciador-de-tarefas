@@ -110,6 +110,57 @@ app.get('/tarefas/:id', async (req, res) => {
     }
 });
 
+app.put('/tarefas/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const {
+            titulo,
+            descricao,
+            prioridade,
+            concluida,
+            categoria_id            
+        } = req.body;
+
+        if (!titulo || !['baixa', 'media', 'alta'].includes(prioridade)){
+            return res.status(400).json({
+                 mensagem: 'Título e prioridade são obrigatórios e a prioridade deve ser baixa, media ou alta' });
+        }
+
+        const [existente] = await conexao.query(
+            'SELECT id FROM tarefas WHERE id = ?', [id]
+        );
+
+        if (existente.length === 0) {
+            return res.status(404).json({ mensagem: 'Tarefa não encontrada' });
+        }
+
+        await conexao.query(
+            `UPDATE tarefas
+            SET titulo = ?,
+                descricao = ?,
+                prioridade = ?,
+                concluida = ?,
+                categoria_id = ?
+            WHERE id = ?`,
+            [ 
+                titulo,
+                descricao ?? null,
+                prioridade,
+                concluida ?? false,
+                categoria_id ?? null,
+                id
+            ]
+        );
+        
+        res.json({
+            mensagem: 'Tarefa atualizada com sucesso!'
+        })
+    } catch (error) {
+        console.error('Erro ao atualizar tarefa:', error);
+        res.status(500).json({ mensagem: 'Erro ao atualizar tarefa' });
+    }
+});
+
 conexao.getConnection()
     .then((connection) => {
         console.log('Conexão com o banco de dados estabelecida com sucesso!');
