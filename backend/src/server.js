@@ -40,14 +40,32 @@ app.post('/categorias', async (req, res) => {
     }
 });
 
-app.post('/tarefas', (req, res) => {
-    const dados = req.body
+app.post('/tarefas', async (req, res) => {
+    try {
+        const{
+            titulo,
+            descricao,
+            prioridade,
+            categoria_id,
+        } = req.body;
 
-    res.status(201).json({
-        mensagem: 'Tarefa recebida com sucesso!',
-        tarefa: dados
-    })
-})
+        const [resultado] = await conexao.query(
+            'INSERT INTO tarefas (titulo, descricao, prioridade, categoria_id) VALUES (?, ?, ?, ?)',
+            [titulo, descricao, prioridade, categoria_id]
+        );
+        res.status(201).json({ 
+            mensagem: 'Tarefa criada com sucesso!', 
+            id: resultado.insertId,
+            titulo,
+            descricao,
+            prioridade,
+            categoria_id
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ mensagem: 'Erro ao criar tarefa' });
+    }
+});
 
 conexao.getConnection()
     .then((connection) => {
