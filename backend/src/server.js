@@ -38,6 +38,35 @@ app.get('/categorias/:id', async (req, res) => {
     }
 });
 
+app.put('/categorias/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const { nome, descricao } = req.body;
+
+        if (!nome) {
+            return res.status(400).json({ mensagem: 'Nome é obrigatório' });
+        }
+
+        const [existente] = await conexao.query(
+            'SELECT id FROM categorias WHERE id = ?', [id]
+        );
+
+        if (existente.length === 0) {
+            return res.status(404).json({ mensagem: 'Categoria não encontrada' });
+        }
+
+        await conexao.query(
+            'UPDATE categorias SET nome = ?, descricao = ? WHERE id = ?',
+            [nome, descricao ?? null, id]
+        );
+
+        res.json({ mensagem: 'Categoria atualizada com sucesso!' });
+    } catch (error) {
+        console.error('Erro ao atualizar categoria:', error);
+        res.status(500).json({ mensagem: 'Erro ao atualizar categoria' });
+    }
+});
+
 app.post('/categorias', async (req, res) => {
     try {
         const {nome, descricao} = req.body;
