@@ -67,6 +67,26 @@ app.post('/tarefas', async (req, res) => {
     }
 });
 
+app.get('/tarefas', async (req, res) => {
+    try {
+        const [tarefas] = await conexao.query(`
+            SELECT 
+                tarefas.*,
+                categorias.nome AS categoria
+            FROM tarefas
+            LEFT JOIN categorias
+            ON tarefas.categoria_id = categorias.id
+            `);
+
+        res.json(tarefas);
+
+    } catch (error) {
+       console.error('Erro ao buscar tarefas:', error);
+       res.status(500).json({ mensagem: 'Erro ao buscar tarefas' });
+    }
+})
+
+
 conexao.getConnection()
     .then((connection) => {
         console.log('Conexão com o banco de dados estabelecida com sucesso!');
