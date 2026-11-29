@@ -86,6 +86,29 @@ app.get('/tarefas', async (req, res) => {
     }
 })
 
+app.get('/tarefas/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const [tarefas] = await conexao.query(`
+            SELECT
+            tarefas.*,
+            categorias.nome AS categoria
+            FROM tarefas
+            LEFT JOIN categorias
+            ON tarefas.categoria_id = categorias.id
+            WHERE tarefas.id = ?
+        `, [id]);
+
+        if (tarefas.length === 0) {
+            return res.status(404).json({ mensagem: 'Tarefa não encontrada' });
+        }
+
+        res.json(tarefas[0]);
+    } catch (error) {
+        console.error('Erro ao buscar tarefa:', error);
+        res.status(500).json({ mensagem: 'Erro ao buscar tarefa' });
+    }
+});
 
 conexao.getConnection()
     .then((connection) => {
