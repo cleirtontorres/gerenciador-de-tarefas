@@ -3,6 +3,9 @@ const API_URL = 'http://localhost:3000';
 const formulario = document.querySelector('#form-tarefa');
 const listaTarefas = document.querySelector('#lista-tarefas');
 const campoCategoria = document.querySelector('#categoria');
+const filtroStatus = document.querySelector('#filtro-status');
+const filtroPrioridade = document.querySelector('#filtro-prioridade');
+const filtroCategoria = document.querySelector('#filtro-categoria');
 
 let tarefaEditando = null;
 let tarefaConcluidaEditando = false;
@@ -19,6 +22,13 @@ async function carregarCategorias() {
             opcao.textContent = categoria.NOME;
 
             campoCategoria.appendChild(opcao);
+
+            const opcaoFiltro = document.createElement('option');
+
+            opcaoFiltro.value = categoria.id;
+            opcaoFiltro.textContent = categoria.NOME;
+
+            filtroCategoria.appendChild(opcaoFiltro);
         });
 
     } catch (error) {
@@ -33,7 +43,28 @@ async function carregarTarefas() {
 
         listaTarefas.innerHTML = '';
 
-        tarefas.forEach(tarefa => {
+        const statusSelecionado = filtroStatus.value;
+        const prioridadeSelecionada = filtroPrioridade.value;
+        const categoriaSelecionada = filtroCategoria.value;
+
+        const tarefasFiltradas = tarefas.filter(tarefa => {
+            const correspondeStatus =
+                statusSelecionado === 'todas' ||
+                (statusSelecionado === 'pendente' && !Number(tarefa.concluida)) ||
+                (statusSelecionado === 'concluida' && Number(tarefa.concluida));
+
+            const correspondePrioridade =
+                prioridadeSelecionada === 'todas' ||
+                tarefa.prioridade === prioridadeSelecionada;
+
+            const correspondeCategoria =
+                categoriaSelecionada === 'todas' ||
+                String(tarefa.categoria_id) === categoriaSelecionada;
+
+            return correspondeStatus && correspondePrioridade && correspondeCategoria;
+        });
+
+        tarefasFiltradas.forEach(tarefa => {
             const item = document.createElement('div');
 
             item.innerHTML = `
@@ -182,3 +213,7 @@ formulario.addEventListener('submit', async (event) => {
 
 carregarCategorias();
 carregarTarefas();
+
+filtroStatus.addEventListener('change', carregarTarefas);
+filtroPrioridade.addEventListener('change', carregarTarefas);
+filtroCategoria.addEventListener('change', carregarTarefas);

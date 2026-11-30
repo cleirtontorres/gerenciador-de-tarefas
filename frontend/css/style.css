@@ -1,4 +1,17 @@
+
 @charset "UTF-8";
+
+/* CONFIGURAÇÕES GERAIS */
+
+:root {
+    --fundo: #101828;
+    --card: #1E293B;
+    --azul: #2563EB;
+    --destaque: #38BDF8;
+    --texto: #F1F5F9;
+    --texto-secundario: #94A3B8;
+    --borda: #334155;
+}
 
 * {
     margin: 0;
@@ -8,37 +21,49 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f1f5f9;
-    color: #1e293b;
+    background-color: var(--fundo);
+    color: var(--texto);
     padding: 30px;
 }
 
+/* CABEÇALHO */
+
 header {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 40px;
 }
 
 header h1 {
+    font-size: 32px;
+    color: var(--destaque);
     margin-bottom: 10px;
-    color: #2563eb;
 }
 
+header p {
+    color: var(--texto-secundario);
+}
+
+/* CONTEÚDO PRINCIPAL */
+
 main {
-    max-width: 800px;
+    max-width: 850px;
     margin: auto;
 }
 
 section {
-    background-color: white;
+    background-color: var(--card);
     padding: 25px;
     margin-bottom: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
 }
 
 section h2 {
     margin-bottom: 20px;
+    color: var(--texto);
 }
+
+/* FORMULÁRIO */
 
 form {
     display: flex;
@@ -48,28 +73,120 @@ form {
 
 input,
 textarea,
-select,
-button {
+select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    padding: 13px;
+    background-color: var(--fundo);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 7px;
     font-size: 15px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid var(--destaque);
+    border-color: transparent;
 }
 
 textarea {
     resize: vertical;
-    min-height: 90px;
+    min-height: 100px;
 }
 
-button {
-    background-color: #2563eb;
+/* BOTÃO DE CADASTRO */
+
+form button {
+    padding: 13px;
+    background-color: var(--azul);
     color: white;
     border: none;
-    cursor: pointer;
+    border-radius: 7px;
+    font-size: 15px;
     font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
 }
 
-button:hover {
-    background-color: #1d4ed8;
+form button:hover {
+    background-color: #1D4ED8;
+}
+
+/* CARDS DAS TAREFAS */
+
+#lista-tarefas > div {
+    background-color: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+#lista-tarefas h3 {
+    margin-bottom: 12px;
+    color: var(--destaque);
+}
+
+#lista-tarefas p {
+    margin-bottom: 9px;
+    color: var(--texto-secundario);
+}
+
+/* BOTÕES DAS TAREFAS */
+
+#lista-tarefas button {
+    width: auto;
+    padding: 10px 14px;
+    margin: 8px 6px 0 0;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-concluir {
+    background-color: #2563EB;
+}
+
+.btn-concluir:hover {
+    background-color: #1D4ED8;
+}
+
+.btn-editar {
+    background-color: #475569;
+}
+
+.btn-editar:hover {
+    background-color: #64748B;
+}
+
+.btn-excluir {
+    background-color: #DC2626;
+}
+
+.btn-excluir:hover {
+    background-color: #B91C1C;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    section {
+        padding: 18px;
+    }
+
+    #lista-tarefas button {
+        margin-right: 3px;
+    }
 }

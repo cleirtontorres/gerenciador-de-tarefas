@@ -41,6 +41,27 @@
         <section>
             <h2>Minhas tarefas</h2>
 
+            <div id="filtros-tarefas">
+
+                <select id="filtro-status">
+                    <option value="todas">Todos os status</option>
+                    <option value="pendente">Pendentes</option>
+                    <option value="concluida">Concluídas</option>
+                </select>
+
+                <select id="filtro-prioridade">
+                    <option value="todas">Todas as prioridades</option>
+                    <option value="baixa">Baixa</option>
+                    <option value="media">Média</option>
+                    <option value="alta">Alta</option>
+                </select>
+
+                <select id="filtro-categoria">
+                    <option value="todas">Todas as categorias</option>
+                </select>
+
+            </div>
+
             <div id="lista-tarefas">
                 <!-- As tarefas serão inseridas pelo JavaScript -->
             </div>
