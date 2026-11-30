@@ -7,10 +7,10 @@ app.use(express.json());
 app.use(cors())
 
 app.get('/', (req, res) => {
-  res.json({
-    mensagem: 'Aplicação está rodando corretamente!',
-    status: 'OK'
-  })
+    res.json({
+        mensagem: 'Aplicação está rodando corretamente!',
+        status: 'OK'
+    })
 });
 
 app.get('/categorias', async (req, res) => {
@@ -45,8 +45,10 @@ app.put('/categorias/:id', async (req, res) => {
         const id = req.params.id;
         const { nome, descricao } = req.body;
 
-        if (!nome) {
-            return res.status(400).json({ mensagem: 'Nome é obrigatório' });
+        if (typeof nome !== 'string' || !nome.trim()) {
+            return res.status(400).json({
+                mensagem: 'Nome é obrigatório'
+            });
         }
 
         const [existente] = await conexao.query(
@@ -59,7 +61,7 @@ app.put('/categorias/:id', async (req, res) => {
 
         await conexao.query(
             'UPDATE categorias SET nome = ?, descricao = ? WHERE id = ?',
-            [nome, descricao ?? null, id]
+            [nome.trim(), descricao ?? null, id]
         );
 
         res.json({ mensagem: 'Categoria atualizada com sucesso!' });
@@ -114,48 +116,88 @@ app.delete('/categorias/:id', async (req, res) => {
     }
 });
 
+
 app.post('/categorias', async (req, res) => {
     try {
-        const {nome, descricao} = req.body;
-        const [resultado] = await conexao.query('INSERT INTO categorias (nome, descricao) VALUES (?, ?)', [nome, descricao]);
+        const { nome, descricao } = req.body;
 
-        res.status(201).json({ 
-            mensagem: 'Categoria criada com sucesso!', 
+        if (typeof nome !== 'string' || !nome.trim()) {
+            return res.status(400).json({
+                mensagem: 'O nome da categoria é obrigatório'
+            });
+        }
+
+        const [resultado] = await conexao.query(
+            'INSERT INTO categorias (nome, descricao) VALUES (?, ?)',
+            [nome.trim(), descricao ?? null]
+        );
+
+        res.status(201).json({
+            mensagem: 'Categoria criada com sucesso!',
             id: resultado.insertId,
-            nome: nome,
-            descricao: descricao
+            nome: nome.trim(),
+            descricao: descricao ?? null
         });
-    
+
     } catch (error) {
         console.error(error);
-        res.status(500).json({ mensagem: 'Erro ao criar categoria' });
+        res.status(500).json({
+            mensagem: 'Erro ao criar categoria'
+        });
     }
 });
 
 app.post('/tarefas', async (req, res) => {
     try {
-        const{
-            titulo,
-            descricao,
-            prioridade,
-            categoria_id,
-        } = req.body;
-
-        const [resultado] = await conexao.query(
-            'INSERT INTO tarefas (titulo, descricao, prioridade, categoria_id) VALUES (?, ?, ?, ?)',
-            [titulo, descricao, prioridade, categoria_id]
-        );
-        res.status(201).json({ 
-            mensagem: 'Tarefa criada com sucesso!', 
-            id: resultado.insertId,
+        const {
             titulo,
             descricao,
             prioridade,
             categoria_id
+        } = req.body;
+
+        if (typeof titulo !== 'string' || !titulo.trim()) {
+            return res.status(400).json({
+                mensagem: 'O título da tarefa é obrigatório'
+            });
+        }
+
+        if (!['baixa', 'media', 'alta'].includes(prioridade)) {
+            return res.status(400).json({
+                mensagem: 'A prioridade deve ser baixa, media ou alta'
+            });
+        }
+
+        if (categoria_id !== null && categoria_id !== undefined) {
+            const [categoria] = await conexao.query(
+                'SELECT id FROM categorias WHERE id = ?',
+                [categoria_id]
+            );
+
+            if (categoria.length === 0) {
+                return res.status(400).json({
+                    mensagem: 'A categoria informada não existe'
+                });
+            }
+        }
+
+        const [resultado] = await conexao.query(
+            `INSERT INTO tarefas
+            (titulo, descricao, prioridade, categoria_id)
+            VALUES (?, ?, ?, ?)`,
+            [titulo.trim(), descricao ?? null, prioridade, categoria_id ?? null]
+        );
+
+        res.status(201).json({
+            mensagem: 'Tarefa criada com sucesso!',
+            id: resultado.insertId
         });
+
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ mensagem: 'Erro ao criar tarefa' });
+        console.error('Erro ao criar tarefa:', error);
+        res.status(500).json({
+            mensagem: 'Erro ao criar tarefa'
+        });
     }
 });
 
@@ -173,8 +215,8 @@ app.get('/tarefas', async (req, res) => {
         res.json(tarefas);
 
     } catch (error) {
-       console.error('Erro ao buscar tarefas:', error);
-       res.status(500).json({ mensagem: 'Erro ao buscar tarefas' });
+        console.error('Erro ao buscar tarefas:', error);
+        res.status(500).json({ mensagem: 'Erro ao buscar tarefas' });
     }
 })
 
@@ -210,12 +252,13 @@ app.put('/tarefas/:id', async (req, res) => {
             descricao,
             prioridade,
             concluida,
-            categoria_id            
+            categoria_id
         } = req.body;
 
-        if (!titulo || !['baixa', 'media', 'alta'].includes(prioridade)){
+        if (typeof titulo !== 'string' || !titulo.trim() || !['baixa', 'media', 'alta'].includes(prioridade)) {
             return res.status(400).json({
-                 mensagem: 'Título e prioridade são obrigatórios e a prioridade deve ser baixa, media ou alta' });
+                mensagem: 'Título e prioridade são obrigatórios e a prioridade deve ser baixa, media ou alta'
+            });
         }
 
         const [existente] = await conexao.query(
@@ -226,6 +269,19 @@ app.put('/tarefas/:id', async (req, res) => {
             return res.status(404).json({ mensagem: 'Tarefa não encontrada' });
         }
 
+        if (categoria_id !== null && categoria_id !== undefined) {
+            const [categoria] = await conexao.query(
+                'SELECT id FROM categorias WHERE id = ?',
+                [categoria_id]
+            );
+
+            if (categoria.length === 0) {
+                return res.status(400).json({
+                    mensagem: 'A categoria informada não existe'
+                });
+            }
+        }
+
         await conexao.query(
             `UPDATE tarefas
             SET titulo = ?,
@@ -234,8 +290,8 @@ app.put('/tarefas/:id', async (req, res) => {
                 concluida = ?,
                 categoria_id = ?
             WHERE id = ?`,
-            [ 
-                titulo,
+            [
+                titulo.trim(),
                 descricao ?? null,
                 prioridade,
                 concluida ?? false,
@@ -243,7 +299,7 @@ app.put('/tarefas/:id', async (req, res) => {
                 id
             ]
         );
-        
+
         res.json({
             mensagem: 'Tarefa atualizada com sucesso!'
         })
@@ -269,9 +325,10 @@ app.delete('/tarefas/:id', async (req, res) => {
 
     } catch (error) {
         console.error('Erro ao deletar tarefa:', error);
-        res.status(500).json({ 
-            mensagem: 'Erro ao deletar tarefa' });
-    }  
+        res.status(500).json({
+            mensagem: 'Erro ao deletar tarefa'
+        });
+    }
 });
 
 
@@ -285,5 +342,5 @@ conexao.getConnection()
     });
 
 app.listen(3000, () => {
-  console.log('Servidor rodando na porta 3000');
+    console.log('Servidor rodando na porta 3000');
 });
