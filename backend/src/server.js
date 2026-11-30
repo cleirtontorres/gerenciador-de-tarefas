@@ -255,9 +255,14 @@ app.put('/tarefas/:id', async (req, res) => {
             categoria_id
         } = req.body;
 
-        if (typeof titulo !== 'string' || !titulo.trim() || !['baixa', 'media', 'alta'].includes(prioridade)) {
+        if (
+            typeof titulo !== 'string' ||
+            !titulo.trim() ||
+            !['baixa', 'media', 'alta'].includes(prioridade) ||
+            (concluida !== undefined && typeof concluida !== 'boolean')
+        ) {
             return res.status(400).json({
-                mensagem: 'Título e prioridade são obrigatórios e a prioridade deve ser baixa, media ou alta'
+                mensagem: 'Título e prioridade são obrigatórios, e concluida deve ser verdadeiro ou falso'
             });
         }
 
