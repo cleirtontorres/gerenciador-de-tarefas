@@ -48,6 +48,42 @@ async function carregarTarefas() {
     }
 }
 
+formulario.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const tarefa = {
+        titulo: document.querySelector('#titulo').value,
+        descricao: document.querySelector('#descricao').value,
+        prioridade: document.querySelector('#prioridade').value,
+        categoria_id: campoCategoria.value || null
+    };
+
+    try {
+        const resposta = await fetch(`${API_URL}/tarefas`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(tarefa)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(resultado.mensagem);
+        }
+
+        formulario.reset();
+        await carregarTarefas();
+
+        alert('Tarefa cadastrada com sucesso!');
+
+    } catch (error) {
+        console.error('Erro ao cadastrar tarefa:', error);
+        alert('Não foi possível cadastrar a tarefa.');
+    }
+});
+
 
 carregarCategorias();
 carregarTarefas();
