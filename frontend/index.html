@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Gerenciador de Tarefas</h1>
+        <p>Organize suas tarefas e acompanhe sua produtividade.</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Nova tarefa</h2>
+
+            <form id="form-tarefa">
+                <input type="text" id="titulo" placeholder="Título da tarefa" required>
+
+                <textarea id="descricao" placeholder="Descrição da tarefa"></textarea>
+
+                <select id="prioridade" required>
+                    <option value="">Selecione a prioridade</option>
+                    <option value="baixa">Baixa</option>
+                    <option value="media">Média</option>
+                    <option value="alta">Alta</option>
+                </select>
+
+                <select id="categoria">
+                    <option value="">Selecione uma categoria</option>
+                </select>
+
+                <button type="submit">Adicionar tarefa</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Minhas tarefas</h2>
+
+            <div id="lista-tarefas">
+                <!-- As tarefas serão inseridas pelo JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+
+</html>
