@@ -38,7 +38,71 @@ async function carregarTarefas() {
                 <p>${tarefa.descricao || 'Sem descrição'}</p>
                 <p>Prioridade: ${tarefa.prioridade}</p>
                 <p>Categoria: ${tarefa.categoria || 'Sem categoria'}</p>
+                <p>Status: ${Number(tarefa.concluida) ? 'Concluída' : 'Pendente'}</p>
+                <button class="btn-concluir">
+                    ${Number(tarefa.concluida) ? 'Reabrir tarefa' : 'Concluir tarefa'}
+                </button>
+
+                <button class="btn-excluir">Excluir tarefa</button>
             `;
+
+            const botaoConcluir = item.querySelector('.btn-concluir');
+
+            botaoConcluir.addEventListener('click', async () => {
+                try {
+                    const resposta = await fetch(`${API_URL}/tarefas/${tarefa.id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            titulo: tarefa.titulo,
+                            descricao: tarefa.descricao,
+                            prioridade: tarefa.prioridade,
+                            concluida: !Boolean(Number(tarefa.concluida)),
+                            categoria_id: tarefa.categoria_id
+                        })
+                    });
+
+                    const resultado = await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(resultado.mensagem);
+                    }
+
+                    await carregarTarefas();
+
+                } catch (error) {
+                    console.error('Erro ao atualizar tarefa:', error);
+                    alert('Não foi possível atualizar a tarefa.');
+                }
+            });
+
+            const botaoExcluir = item.querySelector('.btn-excluir');
+
+            botaoExcluir.addEventListener('click', async () => {
+                const confirmar = confirm('Deseja realmente excluir esta tarefa?');
+
+                if (!confirmar) return;
+
+                try {
+                    const resposta = await fetch(`${API_URL}/tarefas/${tarefa.id}`, {
+                        method: 'DELETE'
+                    });
+
+                    const resultado = await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(resultado.mensagem);
+                    }
+
+                    await carregarTarefas();
+
+                } catch (error) {
+                    console.error('Erro ao excluir tarefa:', error);
+                    alert('Não foi possível excluir a tarefa.');
+                }
+            });
 
             listaTarefas.appendChild(item);
         });
