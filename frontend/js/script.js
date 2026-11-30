@@ -23,4 +23,31 @@ async function carregarCategorias() {
     }
 }
 
+async function carregarTarefas() {
+    try {
+        const resposta = await fetch(`${API_URL}/tarefas`);
+        const tarefas = await resposta.json();
+
+        listaTarefas.innerHTML = '';
+
+        tarefas.forEach(tarefa => {
+            const item = document.createElement('div');
+
+            item.innerHTML = `
+                <h3>${tarefa.titulo}</h3>
+                <p>${tarefa.descricao || 'Sem descrição'}</p>
+                <p>Prioridade: ${tarefa.prioridade}</p>
+                <p>Categoria: ${tarefa.categoria || 'Sem categoria'}</p>
+            `;
+
+            listaTarefas.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error('Erro ao carregar tarefas:', error);
+    }
+}
+
+
 carregarCategorias();
+carregarTarefas();
