@@ -4,6 +4,9 @@ const formulario = document.querySelector('#form-tarefa');
 const listaTarefas = document.querySelector('#lista-tarefas');
 const campoCategoria = document.querySelector('#categoria');
 
+let tarefaEditando = null;
+let tarefaConcluidaEditando = false;
+
 async function carregarCategorias() {
     try {
         const resposta = await fetch(`${API_URL}/categorias`);
@@ -44,6 +47,8 @@ async function carregarTarefas() {
                 </button>
 
                 <button class="btn-excluir">Excluir tarefa</button>
+
+                <button class="btn-editar">Editar</button>
             `;
 
             const botaoConcluir = item.querySelector('.btn-concluir');
@@ -104,6 +109,20 @@ async function carregarTarefas() {
                 }
             });
 
+            const botaoEditar = item.querySelector('.btn-editar');
+
+            botaoEditar.addEventListener('click', () => {
+                tarefaEditando = tarefa.id;
+                tarefaConcluidaEditando = Boolean(Number(tarefa.concluida));
+
+                document.querySelector('#titulo').value = tarefa.titulo;
+                document.querySelector('#descricao').value = tarefa.descricao || '';
+                document.querySelector('#prioridade').value = tarefa.prioridade;
+                campoCategoria.value = tarefa.categoria_id || '';
+
+                document.querySelector('#titulo').focus();
+            });
+
             listaTarefas.appendChild(item);
         });
 
@@ -119,17 +138,25 @@ formulario.addEventListener('submit', async (event) => {
         titulo: document.querySelector('#titulo').value,
         descricao: document.querySelector('#descricao').value,
         prioridade: document.querySelector('#prioridade').value,
-        categoria_id: campoCategoria.value || null
+        categoria_id: campoCategoria.value || null,
+        concluida: tarefaConcluidaEditando
     };
 
+    const editando = tarefaEditando !== null;
+
     try {
-        const resposta = await fetch(`${API_URL}/tarefas`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(tarefa)
-        });
+        const resposta = await fetch(
+            editando
+                ? `${API_URL}/tarefas/${tarefaEditando}`
+                : `${API_URL}/tarefas`,
+            {
+                method: editando ? 'PUT' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(tarefa)
+            }
+        );
 
         const resultado = await resposta.json();
 
@@ -138,16 +165,20 @@ formulario.addEventListener('submit', async (event) => {
         }
 
         formulario.reset();
+        tarefaEditando = null;
+        tarefaConcluidaEditando = false;
+
         await carregarTarefas();
 
-        alert('Tarefa cadastrada com sucesso!');
+        alert(editando
+            ? 'Tarefa atualizada com sucesso!'
+            : 'Tarefa cadastrada com sucesso!');
 
     } catch (error) {
-        console.error('Erro ao cadastrar tarefa:', error);
-        alert('Não foi possível cadastrar a tarefa.');
+        console.error('Erro ao salvar tarefa:', error);
+        alert('Não foi possível salvar a tarefa.');
     }
 });
-
 
 carregarCategorias();
 carregarTarefas();
